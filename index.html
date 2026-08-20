@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PahamiA+ Laka</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #f2600c;
+    --orange-hover: #d94f00;
+    --orange-bg: #fff5f0;
+    --orange-border: #ffd0b8;
+    --ink: #111;
+    --muted: #999;
+    --border: #e8e8e8;
+    --correct: #1a7a40;
+    --correct-bg: #eaf7f0;
+    --wrong: #c0392b;
+    --wrong-bg: #fdecea;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #fff;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    padding: 2rem 1rem 1.6rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .brand span { color: var(--orange); }
+  .by-line {
+    font-size: .72rem;
+    color: var(--muted);
+    margin-top: .4rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── LOBBY ── */
+  #lobby {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 2rem 1.2rem;
+  }
+  .lobby-heading {
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .mode-cards {
+    display: grid;
+    gap: .75rem;
+  }
+  .mode-card {
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1.3rem 1.4rem;
+    cursor: pointer;
+    transition: all .15s ease;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: #fff;
+    text-align: left;
+  }
+  .mode-card:hover {
+    border-color: var(--orange);
+    background: var(--orange-bg);
+  }
+  .mode-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: var(--orange-bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    transition: background .15s;
+  }
+  .mode-card:hover .mode-icon {
+    background: var(--orange);
+  }
+  .mode-info {}
+  .mode-title {
+    font-weight: 700;
+    font-size: .95rem;
+    color: var(--ink);
+    margin-bottom: .2rem;
+  }
+  .mode-desc {
+    font-size: .77rem;
+    color: var(--muted);
+  }
+  .mode-arrow {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 1rem;
+    flex-shrink: 0;
+    transition: color .15s, transform .15s;
+  }
+  .mode-card:hover .mode-arrow {
+    color: var(--orange);
+    transform: translateX(3px);
+  }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    max-width: 560px;
+    margin: 1.4rem auto 0;
+    padding: 0 1.2rem;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: .7rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: .35rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+  .progress-track {
+    background: #f0f0f0;
+    border-radius: 99px;
+    height: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--orange);
+    border-radius: 99px;
+    transition: width .4s ease;
+    width: 0%;
+  }
+
+  /* ── QUIZ CARD ── */
+  .quiz-wrap {
+    max-width: 560px;
+    margin: 1.2rem auto 3rem;
+    padding: 0 1.2rem;
+  }
+  .card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 1.6rem 1.6rem 1.4rem;
+    animation: fadeUp .3s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(12px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  .q-tag {
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: .5rem;
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+  }
+  .q-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--orange);
+    display: inline-block;
+  }
+
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(.98rem, 2.8vw, 1.18rem);
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--ink);
+    margin-bottom: 1.3rem;
+  }
+
+  .options { display: grid; gap: .55rem; }
+
+  .opt-btn {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    padding: .75rem .95rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .88rem;
+    color: var(--ink);
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    transition: all .13s ease;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--orange);
+    background: var(--orange-bg);
+    color: var(--orange);
+  }
+  .opt-letter {
+    width: 24px; height: 24px;
+    border-radius: 5px;
+    background: #f4f4f4;
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all .13s;
+  }
+  .opt-btn:hover:not(:disabled) .opt-letter { background: var(--orange); color: #fff; }
+
+  .opt-btn.correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); animation: pop .3s ease; }
+  .opt-btn.correct .opt-letter { background: var(--correct); color: #fff; }
+  .opt-btn.wrong   { background: var(--wrong-bg);   border-color: var(--wrong);   color: var(--wrong);   animation: shake .3s ease; }
+  .opt-btn.wrong .opt-letter   { background: var(--wrong); color: #fff; }
+  .opt-btn.reveal  { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+  .opt-btn.reveal .opt-letter  { background: var(--correct); color: #fff; }
+  .opt-btn:disabled { cursor: default; }
+
+  @keyframes pop   { 0%{transform:scale(1)}40%{transform:scale(1.02)}100%{transform:scale(1)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)} }
+
+  .feedback {
+    display: none;
+    margin-top: .85rem;
+    padding: .7rem .95rem;
+    border-radius: 8px;
+    font-size: .8rem;
+    font-weight: 500;
+    line-height: 1.5;
+    animation: fadeUp .2s ease;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--correct-bg); color: var(--correct); border-left: 3px solid var(--correct); }
+  .feedback.wrong   { background: var(--wrong-bg);   color: var(--wrong);   border-left: 3px solid var(--wrong); }
+
+  .next-btn {
+    display: none;
+    width: 100%;
+    margin-top: .9rem;
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    padding: .78rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s, transform .15s;
+    letter-spacing: .02em;
+  }
+  .next-btn:hover { background: var(--orange-hover); transform: translateY(-1px); }
+  .next-btn.show  { display: block; animation: fadeUp .2s ease; }
+
+  /* ── RESULT ── */
+  #result {
+    max-width: 480px;
+    margin: 0 auto 3rem;
+    padding: 2rem 1.2rem 0;
+    text-align: center;
+    animation: fadeUp .35s ease;
+  }
+  .result-card {
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 2rem 1.6rem;
+  }
+  .result-emoji { font-size: 2.8rem; display: block; margin-bottom: .8rem; }
+  .result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    margin-bottom: .3rem;
+  }
+  .result-sub { font-size: .83rem; color: var(--muted); margin-bottom: 1.2rem; }
+  .result-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--orange);
+    line-height: 1;
+  }
+  .result-score-lbl { font-size: .65rem; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-top: .2rem; }
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: .8rem;
+    margin: 1.2rem 0;
+  }
+  .stat {
+    flex: 1;
+    background: #fafafa;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: .7rem .5rem;
+    max-width: 110px;
+  }
+  .stat-val { font-size: 1.4rem; font-weight: 700; }
+  .stat-val.g { color: var(--correct); }
+  .stat-val.r { color: var(--wrong); }
+  .stat-val.o { color: var(--orange); }
+  .stat-lbl { font-size: .62rem; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; }
+
+  .result-btns { display: flex; gap: .6rem; margin-top: .4rem; }
+  .btn-secondary {
+    flex: 1;
+    background: #fff;
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    padding: .75rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .btn-secondary:hover { border-color: var(--ink); }
+  .btn-primary {
+    flex: 1;
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    padding: .75rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .btn-primary:hover { background: var(--orange-hover); }
+
+  /* ── BACK BTN ── */
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    background: none;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    padding: .9rem 1.2rem;
+    transition: color .13s;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+  }
+  .back-btn:hover { color: var(--orange); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="brand">Pahami<span>A+</span> Laka</div>
+  <div class="by-line">By Zan Malaka</div>
+</header>
+
+<!-- LOBBY -->
+<div id="lobby" class="screen active">
+  <div style="max-width:480px;margin:0 auto;padding:2rem 1.2rem;">
+    <p class="lobby-heading">Pilih Kuis</p>
+    <div class="mode-cards">
+      <div class="mode-card" onclick="startQuiz('sejarah')">
+        <div class="mode-icon">📜</div>
+        <div class="mode-info">
+          <div class="mode-title">Kuis Sejarah</div>
+          <div class="mode-desc">20 soal · Sejarah Indonesia & Dunia</div>
+        </div>
+        <span class="mode-arrow">›</span>
+      </div>
+      <div class="mode-card" onclick="startQuiz('matematika')">
+        <div class="mode-icon">🔢</div>
+        <div class="mode-info">
+          <div class="mode-title">Kuis Matematika</div>
+          <div class="mode-desc">10 soal · Aritmatika, Aljabar & Geometri</div>
+        </div>
+        <span class="mode-arrow">›</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quiz-screen" class="screen">
+  <button class="back-btn" onclick="goLobby()">← Kembali</button>
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="q-counter">Soal 1 / 20</span>
+      <span id="score-label">Skor: 0</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+  <div class="quiz-wrap">
+    <div class="card" id="quiz-card">
+      <div class="q-tag" id="q-tag">Kategori</div>
+      <p class="q-text" id="q-text">...</p>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="next-btn" id="next-btn" onclick="nextQuestion()">Lanjut →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result" class="screen">
+  <div class="result-card">
+    <span class="result-emoji" id="r-emoji">🏆</span>
+    <div class="result-title" id="r-title">Luar Biasa!</div>
+    <div class="result-sub" id="r-sub">Kamu adalah ahli sejati!</div>
+    <div class="result-score" id="r-score">0</div>
+    <div class="result-score-lbl">Poin</div>
+    <div class="stats">
+      <div class="stat"><div class="stat-val g" id="r-correct">0</div><div class="stat-lbl">Benar</div></div>
+      <div class="stat"><div class="stat-val r" id="r-wrong">0</div><div class="stat-lbl">Salah</div></div>
+      <div class="stat"><div class="stat-val o" id="r-pct">0%</div><div class="stat-lbl">Akurasi</div></div>
+    </div>
+    <div class="result-btns">
+      <button class="btn-secondary" onclick="goLobby()">← Menu</button>
+      <button class="btn-primary" onclick="restartQuiz()">Ulangi ⟳</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────
+
+const SEJARAH = [
+  { tag:"🇮🇩 Sejarah Indonesia", q:"Pada tanggal berapa Proklamasi Kemerdekaan Indonesia dibacakan?", opts:["17 Agustus 1945","17 Agustus 1944","18 Agustus 1945","15 Agustus 1945"], ans:0, fact:"Proklamasi dibacakan Soekarno–Hatta di Jl. Pegangsaan Timur 56, Jakarta, 17 Agustus 1945." },
+  { tag:"🇮🇩 Sejarah Indonesia", q:"Siapakah pendiri Budi Utomo, organisasi pergerakan nasional pertama Indonesia (1908)?", opts:["Soekarno","dr. Wahidin Sudirohusodo","Ki Hajar Dewantara","Haji Samanhudi"], ans:1, fact:"Budi Utomo didirikan 20 Mei 1908. Kini diperingati sebagai Hari Kebangkitan Nasional." },
+  { tag:"🇮🇩 Sejarah Indonesia", q:"Kerajaan Majapahit mencapai puncak kejayaannya di bawah kepemimpinan siapa?", opts:["Kertanegara","Hayam Wuruk","Raden Wijaya","Tribhuwana Tunggadewi"], ans:1, fact:"Hayam Wuruk (1350–1389) bersama Mahapatih Gajah Mada membawa Majapahit ke puncaknya." },
+  { tag:"🇮🇩 Sejarah Indonesia", q:"Sumpah Pemuda diikrarkan pada tanggal berapa?", opts:["20 Mei 1908","28 Oktober 1928","17 Agustus 1945","1 Juni 1945"], ans:1, fact:"Sumpah Pemuda diikrarkan pada Kongres Pemuda II, 28 Oktober 1928." },
+  { tag:"🇮🇩 Sejarah Indonesia", q:"Perjanjian Renville (1948) ditandatangani antara Indonesia dan...?", opts:["Belanda","Inggris","Amerika Serikat","Australia"], ans:0, fact:"Perjanjian Renville ditandatangani 17 Januari 1948 di atas kapal USS Renville." },
+  { tag:"🇮🇩 Sejarah Indonesia", q:"Operasi Trikora (1961) dipimpin Presiden Soekarno untuk merebut wilayah mana?", opts:["Timor Timur","Aceh","Irian Barat (Papua)","Maluku"], ans:2, fact:"Trikora bertujuan merebut Irian Barat dari Belanda. Papua resmi bergabung 1969 melalui Pepera." },
+  { tag:"🇮🇩 Sejarah Indonesia", q:"Orde Baru dipimpin oleh Soeharto selama kurang lebih berapa tahun?", opts:["21 tahun","25 tahun","32 tahun","40 tahun"], ans:2, fact:"Soeharto menjabat dari 1966–1998, 32 tahun, sebelum mundur akibat Reformasi." },
+  { tag:"🇮🇩 Sejarah Indonesia", q:"Siapakah pahlawan nasional wanita dari Aceh yang melawan penjajah Belanda?", opts:["R.A. Kartini","Cut Nyak Dhien","Nyi Ageng Serang","Dewi Sartika"], ans:1, fact:"Cut Nyak Dhien berjuang bersama suaminya Teuku Umar dalam Perang Aceh, wafat 1908." },
+  { tag:"🇮🇩 Sejarah Indonesia", q:"Konferensi Asia-Afrika yang bersejarah diadakan di kota mana pada 1955?", opts:["Jakarta","Yogyakarta","Bandung","Surabaya"], ans:2, fact:"Konferensi Asia-Afrika diadakan di Bandung, 18–24 April 1955, menghasilkan Dasasila Bandung." },
+  { tag:"🌍 Sejarah Dunia", q:"Tembok Berlin yang memisahkan Jerman Barat dan Timur runtuh pada tahun berapa?", opts:["1987","1989","1991","1985"], ans:1, fact:"Tembok Berlin runtuh 9 November 1989, menandai berakhirnya Perang Dingin di Eropa." },
+  { tag:"🌍 Sejarah Dunia", q:"Revolusi Prancis dimulai pada tahun berapa?", opts:["1776","1789","1804","1815"], ans:1, fact:"Revolusi Prancis dimulai 1789 dengan penyerbuan Penjara Bastille pada 14 Juli." },
+  { tag:"🌍 Sejarah Dunia", q:"Siapakah pemimpin Uni Soviet pertama setelah Revolusi Bolshevik 1917?", opts:["Joseph Stalin","Leon Trotsky","Vladimir Lenin","Nikita Khrushchev"], ans:2, fact:"Vladimir Lenin memimpin revolusi Bolshevik dan menjadi pemimpin Soviet hingga 1924." },
+  { tag:"🌍 Sejarah Dunia", q:"Perang Dunia I berakhir pada tanggal berapa?", opts:["11 November 1918","28 Juni 1919","11 November 1919","1 September 1939"], ans:0, fact:"Gencatan senjata Perang Dunia I ditandatangani 11 November 1918 pukul 11.00." },
+  { tag:"🌍 Sejarah Dunia", q:"Siapa yang menemukan benua Amerika pada tahun 1492?", opts:["Amerigo Vespucci","Ferdinand Magellan","Vasco da Gama","Christopher Columbus"], ans:3, fact:"Columbus mendarat di Kepulauan Bahama pada 12 Oktober 1492 atas dukungan Spanyol." },
+  { tag:"🌍 Sejarah Dunia", q:"Negara manakah yang pertama kali menggunakan bom atom saat Perang Dunia II?", opts:["Uni Soviet","Jerman","Amerika Serikat","Inggris"], ans:2, fact:"AS menjatuhkan bom atom di Hiroshima (6 Ags) dan Nagasaki (9 Ags) 1945." },
+  { tag:"🌍 Sejarah Dunia", q:"Nelson Mandela keluar dari penjara setelah dipenjara selama berapa tahun?", opts:["17 tahun","21 tahun","27 tahun","32 tahun"], ans:2, fact:"Mandela dipenjara 1964–1990 (27 tahun) sebelum dibebaskan Presiden F.W. de Klerk." },
+  { tag:"🌍 Sejarah Dunia", q:"Piramida Giza dibangun sebagai makam firaun siapa?", opts:["Tutankhamun","Ramesses II","Khufu (Cheops)","Thutmose III"], ans:2, fact:"Piramida Agung Giza dibangun sekitar 2560 SM sebagai makam Firaun Khufu." },
+  { tag:"🌍 Sejarah Dunia", q:"Perang Salib pertama dimulai atas perintah Paus siapa pada tahun 1095?", opts:["Paus Gregorius VII","Paus Urban II","Paus Innocent III","Paus Clement V"], ans:1, fact:"Paus Urban II mengumumkan Perang Salib Pertama di Konsili Clermont, November 1095." },
+  { tag:"🌍 Sejarah Dunia", q:"Kelaparan Besar Irlandia (The Great Famine) terjadi terutama antara tahun...?", opts:["1800–1810","1820–1830","1845–1852","1860–1870"], ans:2, fact:"Kelaparan 1845–1852 akibat gagal panen kentang: ~1 juta tewas, jutaan beremigrasi." },
+  { tag:"🌍 Sejarah Dunia", q:"Imperium mana yang dipimpin oleh Alexander Agung pada abad ke-4 SM?", opts:["Imperium Romawi","Imperium Makedonia","Imperium Persia","Imperium Yunani"], ans:1, fact:"Alexander Agung (356–323 SM) memperluas Kerajaan Makedonia hingga ke India." },
+];
+
+const MATEMATIKA = [
+  { tag:"🔢 Aritmatika", q:"Berapakah hasil dari 15 × 8 − 24 ÷ 6?", opts:["116","116","120","116"], ans:0, fact:"15 × 8 = 120, lalu 24 ÷ 6 = 4. Jadi 120 − 4 = 116." },
+  { tag:"📐 Geometri", q:"Berapa luas lingkaran dengan jari-jari 7 cm? (π ≈ 22/7)", opts:["154 cm²","144 cm²","132 cm²","176 cm²"], ans:0, fact:"Luas = π × r² = (22/7) × 49 = 154 cm²." },
+  { tag:"🔣 Aljabar", q:"Jika 3x + 9 = 24, maka nilai x adalah...?", opts:["3","4","5","6"], ans:2, fact:"3x = 24 − 9 = 15, sehingga x = 15 ÷ 3 = 5." },
+  { tag:"🔢 Aritmatika", q:"Berapa hasil dari 2³ + 4² − √25?", opts:["19","21","15","23"], ans:0, fact:"2³ = 8, 4² = 16, √25 = 5. Jadi 8 + 16 − 5 = 19." },
+  { tag:"📐 Geometri", q:"Sebuah persegi panjang memiliki panjang 12 cm dan lebar 5 cm. Berapa kelilingnya?", opts:["34 cm","60 cm","30 cm","17 cm"], ans:0, fact:"Keliling = 2 × (p + l) = 2 × (12 + 5) = 2 × 17 = 34 cm." },
+  { tag:"🔣 Aljabar", q:"Nilai dari (a + b)² jika a = 3 dan b = 4 adalah...?", opts:["25","49","14","7"], ans:1, fact:"(3 + 4)² = 7² = 49. Bukan a² + b² = 9 + 16 = 25 (jebakan!)." },
+  { tag:"🔢 Aritmatika", q:"Berapakah FPB (Faktor Persekutuan Terbesar) dari 36 dan 48?", opts:["6","8","12","18"], ans:2, fact:"Faktor 36: 1,2,3,4,6,9,12,18,36. Faktor 48: 1,2,3,4,6,8,12,16,24,48. FPB = 12." },
+  { tag:"📐 Geometri", q:"Sebuah segitiga siku-siku memiliki sisi 3 cm dan 4 cm. Berapa panjang sisi miringnya?", opts:["5 cm","6 cm","7 cm","√7 cm"], ans:0, fact:"Teorema Pythagoras: c = √(3² + 4²) = √(9 + 16) = √25 = 5 cm." },
+  { tag:"🔢 Aritmatika", q:"Hasil dari 25% × 200 + 10% × 300 adalah...?", opts:["70","80","90","60"], ans:0, fact:"25% × 200 = 50, lalu 10% × 300 = 30. Total = 50 + 30 = 80. (Jawaban: 80)" },
+  { tag:"🔣 Aljabar", q:"Jika deret aritmatika dimulai 2, 5, 8, 11, ... maka suku ke-10 adalah...?", opts:["28","29","30","31"], ans:1, fact:"Beda (d) = 3, suku pertama (a) = 2. Suku ke-10 = a + 9d = 2 + 27 = 29." },
+];
+
+// fix: opsi soal aritmatika no.1 duplikat, perbaiki
+MATEMATIKA[0].opts = ["116","118","120","112"];
+// fix: soal no.9 jawaban harusnya 80
+MATEMATIKA[8].ans = 1;
+MATEMATIKA[8].opts = ["70","80","90","60"];
+
+// ─── STATE ────────────────────────────────────────────────
+let pool = [], shuffled = [], current = 0, score = 0, correct = 0, wrong = 0, answered = false, activeMode = '';
+const LETTERS = ['A','B','C','D'];
+
+function rnd(arr) { return [...arr].sort(() => Math.random() - .5); }
+
+// ─── NAVIGATION ───────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goLobby() { showScreen('lobby'); }
+
+function startQuiz(mode) {
+  activeMode = mode;
+  pool = mode === 'sejarah' ? SEJARAH : MATEMATIKA;
+  shuffled = rnd(pool);
+  current = 0; score = 0; correct = 0; wrong = 0;
+  showScreen('quiz-screen');
+  loadQuestion();
+}
+
+function restartQuiz() { startQuiz(activeMode); }
+
+// ─── QUIZ LOGIC ───────────────────────────────────────────
+function loadQuestion() {
+  answered = false;
+  const q = shuffled[current];
+  const total = shuffled.length;
+
+  document.getElementById('q-counter').textContent = `Soal ${current+1} / ${total}`;
+  document.getElementById('score-label').textContent = `Skor: ${score}`;
+  document.getElementById('progress-fill').style.width = `${(current/total)*100}%`;
+  document.getElementById('q-tag').textContent = q.tag;
+  document.getElementById('q-text').textContent = q.q;
+
+  const idxs = rnd([0,1,2,3]);
+  let correctNew = null;
+  const grid = document.getElementById('options');
+  grid.innerHTML = '';
+
+  idxs.forEach((orig, ni) => {
+    if (orig === q.ans) correctNew = ni;
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-letter">${LETTERS[ni]}</span>${q.opts[orig]}`;
+    btn.onclick = () => pick(btn, ni === correctNew, q.fact);
+    grid.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.textContent = '';
+  const nb = document.getElementById('next-btn');
+  nb.className = 'next-btn';
+  nb.textContent = current < shuffled.length - 1 ? 'Lanjut →' : 'Lihat Hasil →';
+
+  const card = document.getElementById('quiz-card');
+  card.style.animation = 'none'; void card.offsetWidth;
+  card.style.animation = 'fadeUp .3s ease';
+}
+
+function pick(btn, isCorrect, fact) {
+  if (answered) return;
+  answered = true;
+  document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedback');
+  if (isCorrect) {
+    btn.classList.add('correct');
+    score += 10; correct++;
+    fb.className = 'feedback correct show';
+    fb.textContent = `✓ Benar! +10 poin — ${fact}`;
+  } else {
+    btn.classList.add('wrong');
+    wrong++;
+    fb.className = 'feedback wrong show';
+    fb.textContent = `✗ Salah — ${fact}`;
+  }
+  document.getElementById('score-label').textContent = `Skor: ${score}`;
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= shuffled.length) showResult();
+  else loadQuestion();
+}
+
+function showResult() {
+  showScreen('result');
+  const total = shuffled.length;
+  const pct = Math.round((correct / total) * 100);
+  document.getElementById('r-correct').textContent = correct;
+  document.getElementById('r-wrong').textContent = wrong;
+  document.getElementById('r-pct').textContent = pct + '%';
+  document.getElementById('r-score').textContent = score;
+
+  let emoji, title, sub;
+  if (pct >= 90)      { emoji='🏆'; title='Luar Biasa!';    sub='Kamu benar-benar ahli di bidang ini!'; }
+  else if (pct >= 70) { emoji='🎖️'; title='Bagus Sekali!';  sub='Pengetahuanmu sangat kuat!'; }
+  else if (pct >= 50) { emoji='📚'; title='Lumayan!';        sub='Terus belajar, hampir sempurna!'; }
+  else                { emoji='💪'; title='Jangan Menyerah!'; sub='Coba lagi dan tingkatkan skormu!'; }
+
+  document.getElementById('r-emoji').textContent = emoji;
+  document.getElementById('r-title').textContent = title;
+  document.getElementById('r-sub').textContent = sub;
+}
+</script>
+</body>
+</html>
